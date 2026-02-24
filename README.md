@@ -1,36 +1,114 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚔️ Sokrāta Arēna: Matemātikas Stratagēmas
 
-## Getting Started
+A gamified, Socratic AI multi-agent platform to help Latvian 9th and 12th-grade students prepare for national math exams (Skola2030).
 
-First, run the development server:
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | Next.js 16 (App Router), React, Tailwind CSS, Framer Motion |
+| Backend/DB | Supabase (Auth + PostgreSQL + Realtime) |
+| AI/LLM | OpenAI API (GPT-4o-mini) via Next.js API routes |
+| Audio | Browser MediaRecorder API, OpenAI Whisper (STT), OpenAI TTS |
+
+## Features
+
+- 🏛️ **Multi-Agent AI** — Socrates (mentor), Sophist (boss), Plato (judge)
+- ⚔️ **Boss Fights** — Defeat math bosses with critical thinking
+- 🎴 **Stratagem Cards** — 36 unlockable ability cards
+- 🌳 **Skill Trees** — Math & stratagem skill progression
+- 🤝 **Co-op Mode** — Real-time collaborative problem solving
+- 🏅 **Achievements** — 15 badges, 12 cosmetics, progress dashboard
+- 🎙️ **Voice Interface** — Speak answers, hear AI responses
+- 📅 **Daily Challenges** — New boss fight every day
+- 🏆 **Leaderboard** — XP-based ranking with grade filters
+- 🛡️ **Admin Studio** — AI-powered content generator, problem editor, daily scheduling
+
+## Quick Start
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+```bash
+cp .env.local.example .env.local
+```
+
+Edit `.env.local`:
+
+```env
+OPENAI_API_KEY=sk-your_openai_api_key
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+```
+
+### 3. Set up the database
+
+Run `schema.sql` against your Supabase project's SQL editor.
+
+### 4. Start the dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├── app/
+│   ├── api/
+│   │   ├── admin/route.ts       # Admin content management API
+│   │   ├── achievements/route.ts # Achievements & cosmetics API
+│   │   ├── chat/route.ts        # AI chat endpoint
+│   │   ├── coop/route.ts        # Co-op room management
+│   │   ├── daily/route.ts       # Daily challenges API
+│   │   ├── leaderboard/route.ts # Rankings API
+│   │   ├── problems/route.ts    # Problem bank API
+│   │   ├── skills/route.ts      # Skill tree API
+│   │   └── voice/               # STT & TTS endpoints
+│   ├── achievements/page.tsx    # Progress dashboard
+│   ├── admin/page.tsx           # AI Content Studio (4-tab admin)
+│   ├── coop/page.tsx            # Co-op mode
+│   ├── leaderboard/page.tsx     # Rankings
+│   ├── profile/page.tsx         # User profile
+│   ├── skills/page.tsx          # Skill trees
+│   └── page.tsx                 # Main arena page
+├── components/
+│   ├── AuthProvider.tsx         # Auth context
+│   ├── BossFightLayout.tsx      # Boss HP bar + opponent
+│   ├── ChatInterface.tsx        # Message list + input
+│   ├── StratagemCards.tsx       # Card grid with effects
+│   └── VoiceInput.tsx           # Mic recording
+└── lib/
+    ├── admin/
+    │   └── contentGenerator.ts  # AI content generation engine
+    ├── ai/
+    │   ├── orchestrator.ts      # Multi-agent routing
+    │   ├── prompts.ts           # Agent system prompts
+    │   └── scenarios.ts         # Boss fight scenarios
+    ├── achievements/            # Badges, cosmetics, engine
+    ├── problems/                # Problem generator
+    ├── progression/             # XP, levels, streaks
+    ├── stratagems/              # Card definitions & effects
+    └── supabase/                # DB client
+```
 
-## Learn More
+## AI Agents
 
-To learn more about Next.js, take a look at the following resources:
+| Agent | Role | Behavior |
+|-------|------|----------|
+| 🏛️ **Sokrāts** | Mentor | Guides via Socratic questioning — never gives direct answers |
+| 👹 **Sofists** | Boss | Presents convincing but wrong math solutions |
+| ⚖️ **Platons** | Judge | Invisible evaluator — returns JSON scoring the student's logic |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+MIT
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
