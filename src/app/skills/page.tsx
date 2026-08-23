@@ -47,7 +47,8 @@ export default function SkillsPage() {
     const fetchTree = useCallback(async () => {
         if (!profile) return;
         setLoading(true);
-        const res = await fetch(`/api/skills?userId=${profile.id}&level=${profile.level}`);
+        const band = profile.grade <= 8 ? 'basic' : 'secondary';
+        const res = await fetch(`/api/skills?userId=${profile.id}&level=${profile.level}&band=${band}`);
         const data = await res.json();
         setMathNodes(data.mathNodes || []);
         setStratagemNodes(data.stratagemNodes || []);

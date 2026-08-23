@@ -382,3 +382,15 @@ Platons `expected` laukā mēdz rakstīt vērtību (`-1`), nevis starpību; orke
 
 ### ⚠️ OpenAI atslēga
 `OPENAI_API_KEY` gan `.env.local`, gan Vercel produkcijā ir **nederīga** (401) — Arēna/Apgūsti produkcijā nestrādās, kamēr nav jaunas atslēgas (`vercel env add OPENAI_API_KEY production`). Lokālais tests veikts ar pagaidu derīgu atslēgu (nav saglabāta).
+
+## 11. Fāze 5 — paveikts (2026-08-23), produkcijā
+
+- [x] `/arena` (bosu izvēle pa blokiem, rāda radara krāsu un pieejamās kārtis) un `/arena/[blockId]` — boss fight uz **ģenerēta** uzdevuma: Sofists aizstāv ģeneratora pirmo distraktoru (`sophistLine`), nevis izdomā kļūdu. Kārtis pēc radara: 🟢 visas 6 / 🟡 Mājiens, Analīze, Vairogs, Gudro ceļš / 🔴 Mājiens + Paraugs. Uzvara → "Nākamais boss" (jauns seed) + ieraksts `skill_unlocks` (`POST /api/skills`).
+- [x] `/api/chat` `mode: 'arena_generated'` — serveris pārbūvē uzdevumu no seed; deterministiska atbildes pārbaude: pareiza gala atbilde = vismaz 34 bojājums (3 trāpījumi = uzvara), Platona "nepareizi" = 0. Dzīvais tests: piekrišana Sofistam → 0; "zīme apgriežas: x ≤ −5" → 34.
+- [x] Sofists `basic` tonis (pārliecināts klasesbiedrs, 1–2 teikumi, tieši TRAP apgalvojums) — automātiski, ja `grade ≤ 8`.
+- [x] `ChatInterface` — `requestExtras` (scenārijs, `userId`). **Blakusatradums:** galvenā Arēna nekad nesūtīja `userId` → XP un skolēna modelis tur nekad neatjauninājās; tagad sūta.
+- [x] Prasmju koks 7.–8. klasei `MATH_SKILL_TREE_BASIC` (M7.* → M8.* → vārti uz M9.A.1), `/api/skills?band=basic`, lapa izvēlas pēc `profile.grade`.
+- [x] Galvenajā lapā 7.–8. kl. skolēnam banneris uz `/arena` (noklusētais boss ir 12. kl. logaritmi).
+
+### ⚠️ OpenAI atslēga
+Iedotā atslēga `sk-proj-…NGwA` pēc OpenAI atbildes ir **nederīga** (`invalid_api_key` arī uz chat completion). Uzlikta `.env.local` un Vercel production, kā prasīts, bet Arēna/Apgūsti/bosi produkcijā atbildēs ar kļūdu, kamēr nav derīgas atslēgas. Lokālie testi veikti ar pagaidu derīgu atslēgu (nav saglabāta).

@@ -274,6 +274,13 @@ export default function ArenaPage() {
                     </Link>
                   )}
                   <Link
+                    href="/arena"
+                    className="w-8 h-8 rounded-lg bg-zinc-800/50 hover:bg-zinc-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"
+                    title="Bosi 7.–8. klasei"
+                  >
+                    👹
+                  </Link>
+                  <Link
                     href="/learn"
                     className="w-8 h-8 rounded-lg bg-zinc-800/50 hover:bg-zinc-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"
                     title="Apgūsti"
@@ -307,6 +314,14 @@ export default function ArenaPage() {
           </div>
         </header>
 
+        {profile && profile.grade <= 8 && (
+          <div className="shrink-0 max-w-5xl w-full mx-auto px-4 pt-3">
+            <Link href="/arena" className="block rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm hover:bg-amber-500/15 transition-colors">
+              👹 <b>{profile.grade}. klases bosi</b> — Sofists ar tavas klases uzdevumiem un kārtīm pēc radara. Šis boss zemāk ir 12. klases treniņš.
+            </Link>
+          </div>
+        )}
+
         {/* Main content */}
         <main className="flex-1 overflow-hidden max-w-5xl w-full mx-auto flex flex-col">
           <BossFightLayout
@@ -328,6 +343,7 @@ export default function ArenaPage() {
               initialMessages={initialMessages}
               onSaveSession={handleSaveSession}
               onXpGained={handleXpGained}
+              requestExtras={{ userId: profile?.id }}
             />
           </BossFightLayout>
         </main>

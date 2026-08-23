@@ -102,6 +102,31 @@ export const MATH_SKILL_TREE: SkillNode[] = [
     },
 ];
 
+// ─── Math Skill Tree · 7.–8. klase (basic band) ───────────────
+// Mirrors the diagnostic blocks A1–A5 (7. kl.) and B1–B5 (8. kl.).
+export const MATH_SKILL_TREE_BASIC: SkillNode[] = [
+    // 7. klase (top row)
+    { code: 'M7.NT.1', name: 'Negatīvie skaitļi', description: 'Darbības ar racionāliem un negatīviem skaitļiem', icon: '➖', domain: 'number_theory', grade: 7, x: 80, y: 70, prerequisites: [], requiredMastery: 0 },
+    { code: 'M7.NT.2', name: 'Parastās daļas', description: 'Daļas ar dažādiem saucējiem', icon: '🍕', domain: 'number_theory', grade: 7, x: 200, y: 70, prerequisites: [], requiredMastery: 0 },
+    { code: 'M7.NT.3', name: 'Procenti', description: 'Procenti reālās situācijās', icon: '🏷️', domain: 'number_theory', grade: 7, x: 320, y: 70, prerequisites: ['M7.NT.2'], requiredMastery: 60 },
+    { code: 'M7.A.1', name: 'Lineārs vienādojums', description: 'ax + b = c', icon: '⚖️', domain: 'algebra', grade: 7, x: 440, y: 70, prerequisites: ['M7.NT.1'], requiredMastery: 60 },
+    { code: 'M7.G.1', name: 'Laukums un perimetrs', description: 'Taisnstūris', icon: '📐', domain: 'geometry', grade: 7, x: 560, y: 70, prerequisites: [], requiredMastery: 0 },
+    // 8. klase (middle row)
+    { code: 'M8.A.1', name: 'Iekavu atvēršana', description: 'Iekavas un līdzīgie locekļi', icon: '🧩', domain: 'algebra', grade: 8, x: 140, y: 220, prerequisites: ['M7.NT.1', 'M7.A.1'], requiredMastery: 60 },
+    { code: 'M8.A.2', name: 'Nevienādības', description: 'Dalīšana ar negatīvu skaitli', icon: '↔️', domain: 'algebra', grade: 8, x: 290, y: 220, prerequisites: ['M7.A.1'], requiredMastery: 60 },
+    { code: 'M8.A.3', name: 'Lineārā funkcija', description: 'y = kx + b, paralēlas taisnes', icon: '📈', domain: 'algebra', grade: 8, x: 440, y: 220, prerequisites: ['M7.A.1'], requiredMastery: 60 },
+    { code: 'M8.A.4', name: 'Pakāpes', description: 'Reizināšana un dalīšana', icon: '🔢', domain: 'algebra', grade: 8, x: 80, y: 360, prerequisites: ['M8.A.1'], requiredMastery: 60 },
+    { code: 'M8.G.1', name: 'Trijstūra leņķi', description: 'Leņķu summa, vienādsānu', icon: '🔺', domain: 'geometry', grade: 8, x: 560, y: 220, prerequisites: ['M7.G.1'], requiredMastery: 60 },
+    // Bridge to 9. klase
+    { code: 'M9.A.1', name: 'Algebriskie izteikumi', description: '9. klase — nākamais līmenis', icon: '🚪', domain: 'algebra', grade: 9, x: 290, y: 380, prerequisites: ['M8.A.1', 'M8.A.2', 'M8.A.4'], requiredMastery: 60 },
+];
+
+export type SkillBand = 'basic' | 'secondary';
+
+export function mathTreeForBand(band: SkillBand): SkillNode[] {
+    return band === 'basic' ? MATH_SKILL_TREE_BASIC : MATH_SKILL_TREE;
+}
+
 // ─── Stratagem Skill Tree ────────────────────────────────────
 export const STRATAGEM_SKILL_TREE: StratagemSkillNode[] = [
     {

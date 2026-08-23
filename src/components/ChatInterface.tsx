@@ -35,6 +35,8 @@ interface ChatInterfaceProps {
     onSaveSession?: (messages: Message[], metadata: { agentType: string }) => void;
     /** Called when XP is gained after an exchange */
     onXpGained?: (xpData: { xpGained: number; multiplier: number; leveledUp: boolean; levelName: string }) => void;
+    /** Extra fields merged into every /api/chat request body (userId, generated scenario, …) */
+    requestExtras?: Record<string, unknown>;
 }
 
 const agentStyles: Record<string, { bg: string; border: string; label: string; icon: string }> = {
@@ -90,6 +92,7 @@ export default function ChatInterface({
     initialMessages,
     onSaveSession,
     onXpGained,
+    requestExtras,
 }: ChatInterfaceProps) {
     const [messages, setMessages] = useState<Message[]>(initialMessages ?? DEFAULT_MESSAGES);
     const [input, setInput] = useState('');
@@ -164,6 +167,7 @@ export default function ChatInterface({
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
+                        ...requestExtras,
                         message: userMessage.content,
                         messages: messages.filter((m) => m.role !== 'system'),
                         agentType: currentAgent,
@@ -222,7 +226,7 @@ export default function ChatInterface({
                 setIsLoading(false);
             }
         },
-        [isLoading, messages, currentAgent, onBossHealthChange, onProgressChange, onAgentResponse, activeCardEffect, onCardConsumed, onTickCooldowns, onSaveSession, onXpGained]
+        [isLoading, messages, currentAgent, onBossHealthChange, onProgressChange, onAgentResponse, activeCardEffect, onCardConsumed, onTickCooldowns, onSaveSession, onXpGained, requestExtras]
     );
 
     // Handle external messages from voice transcription

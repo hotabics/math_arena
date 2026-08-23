@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
             userId,
             bossHealth = 100,
             isDailyChallenge = false,
-            mode = 'arena' as 'arena' | 'learn',
+            mode = 'arena' as 'arena' | 'learn' | 'arena_generated',
             learn = null as { blockId: BlockId; seed: string } | null,
         } = body;
 
@@ -45,8 +45,12 @@ export async function POST(request: NextRequest) {
             },
         ];
 
-        const isLearn = mode === 'learn' && learn && typeof learn.seed === 'string' && /^[AB][1-5]$/.test(String(learn.blockId));
-        const scenario: BossScenario = isLearn ? buildLearnScenario(learn.blockId, learn.seed).scenario : getDefaultScenario();
+        const hasGenerated = !!learn && typeof learn.seed === 'string' && /^[AB][1-5]$/.test(String(learn.blockId));
+        const isLearn = mode === 'learn' && hasGenerated;
+        const isGeneratedArena = mode === 'arena_generated' && hasGenerated;
+        const scenario: BossScenario = hasGenerated && (isLearn || isGeneratedArena)
+            ? buildLearnScenario(learn!.blockId, learn!.seed).scenario
+            : getDefaultScenario();
 
         // Get student context for adaptive behavior
         let studentContextStr: string | undefined;
@@ -72,9 +76,16 @@ export async function POST(request: NextRequest) {
             isLearn ? { gradeBand: 'basic', mentorOnly: true } : {}
         );
 
+        const answerMatches = hasGenerated && isAnswerInMessage(message, scenario.correctAnswer);
         const learnSolved = isLearn
-            ? isAnswerInMessage(message, scenario.correctAnswer) || (result.platoEvaluation?.isCorrect === true && (result.platoEvaluation?.progress ?? 0) >= 90)
+            ? answerMatches || (result.platoEvaluation?.isCorrect === true && (result.platoEvaluation?.progress ?? 0) >= 90)
             : null;
+        // Generated boss fights: a deterministically correct final answer always lands a solid hit,
+        // even when Plato is shy — and a wrong one never does.
+        if (isGeneratedArena && !cardEffect) {
+            if (answerMatches) result.bossHealthDamage = Math.max(result.bossHealthDamage, 34);
+            else if (result.platoEvaluation && !result.platoEvaluation.isCorrect) result.bossHealthDamage = 0;
+        }
 
         // Update student model (async, non-blocking). Skip card requests — they are not the student's reasoning.
         if (userId && result.platoEvaluation && !cardEffect) {

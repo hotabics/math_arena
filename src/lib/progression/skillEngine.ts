@@ -3,7 +3,7 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
-import { MATH_SKILL_TREE, STRATAGEM_SKILL_TREE, type SkillNode } from './skillTreeData';
+import { MATH_SKILL_TREE, STRATAGEM_SKILL_TREE, mathTreeForBand, type SkillBand, type SkillNode } from './skillTreeData';
 
 export interface UserSkill {
     competencyCode: string;
@@ -54,7 +54,7 @@ export function calculateMastery(victories: number, totalAttempts: number): numb
 /**
  * Fetch user's skill tree state from Supabase.
  */
-export async function getUserSkillTree(userId: string, userLevel: number): Promise<SkillTreeState> {
+export async function getUserSkillTree(userId: string, userLevel: number, band: SkillBand = 'secondary'): Promise<SkillTreeState> {
     const supabase = createClient();
 
     const { data } = await supabase
@@ -69,7 +69,7 @@ export async function getUserSkillTree(userId: string, userLevel: number): Promi
         totalAttempts: row.total_attempts,
     }));
 
-    const mathNodes = MATH_SKILL_TREE.map((node) => {
+    const mathNodes = mathTreeForBand(band).map((node) => {
         const skill = userSkills.find((s) => s.competencyCode === node.code);
         const mastery = skill?.mastery ?? 0;
         const unlocked = isNodeUnlocked(node, userSkills);
