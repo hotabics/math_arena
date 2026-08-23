@@ -17,6 +17,7 @@ interface SessionData {
     answers: DiagnosticAnswer[];
     total_ms: number | null;
     finished_at: string | null;
+    user?: { display_name: string } | null;
 }
 
 const COLOR: Record<RadarColor, { dot: string; label: string; ring: string }> = {
@@ -54,7 +55,7 @@ export default function DiagnosticResultPage({ params }: { params: Promise<{ cod
                     <div>
                         <h1 className="text-2xl font-bold">Mans prasmju radars</h1>
                         <p className="text-sm text-zinc-400 print:text-zinc-700">
-                            {profile?.display_name ?? 'Skolēns'} · {session.grade}. klase · <span className="font-mono">{session.session_code}</span>
+                            {session.user?.display_name ?? profile?.display_name ?? 'Skolēns'} · {session.grade}. klase · <span className="font-mono">{session.session_code}</span>
                             {session.finished_at && ` · ${new Date(session.finished_at).toLocaleDateString('lv-LV')}`}
                             {minutes !== null && ` · ${minutes} min`}
                         </p>

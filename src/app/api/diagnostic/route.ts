@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await supabase
         .from('diagnostic_sessions')
-        .select('session_code, grade, answers, radar, total_ms, started_at, finished_at')
+        .select('session_code, grade, answers, radar, total_ms, started_at, finished_at, user:users(display_name)')
         .eq('session_code', code)
         .single();
     if (error || !data) return NextResponse.json({ error: 'Sesija nav atrasta.' }, { status: 404 });

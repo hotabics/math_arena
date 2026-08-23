@@ -264,6 +264,15 @@ export default function ArenaPage() {
                   >
                     🤝
                   </Link>
+                  {(profile.role === 'teacher' || profile.role === 'admin') && (
+                    <Link
+                      href="/teacher"
+                      className="w-8 h-8 rounded-lg bg-emerald-800/40 hover:bg-emerald-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"
+                      title="Manas klases"
+                    >
+                      👩‍🏫
+                    </Link>
+                  )}
                   <Link
                     href="/diagnostic"
                     className="w-8 h-8 rounded-lg bg-zinc-800/50 hover:bg-zinc-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"

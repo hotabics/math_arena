@@ -183,3 +183,67 @@ CREATE POLICY "student_models_owner_all" ON arena.student_models
 GRANT ALL ON ALL TABLES IN SCHEMA arena TO anon, authenticated, service_role;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA arena TO anon, authenticated, service_role;
 NOTIFY pgrst, 'reload config';
+-- schema_v2 hotfix (2026-08-23): RLS recursion + role self-promotion
+-- Idempotent; run after schema_v2.sql.
+
+-- 1. Nobody but service_role may change `role`
+REVOKE UPDATE (role) ON arena.users FROM anon, authenticated;
+
+-- 2. Helpers that bypass RLS (break classes <-> class_members recursion)
+CREATE OR REPLACE FUNCTION arena.my_class_ids() RETURNS SETOF UUID
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = arena AS $$
+  SELECT class_id FROM arena.class_members WHERE user_id = arena.current_user_id()
+$$;
+CREATE OR REPLACE FUNCTION arena.my_taught_class_ids() RETURNS SETOF UUID
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = arena AS $$
+  SELECT id FROM arena.classes WHERE teacher_id = arena.current_user_id()
+$$;
+
+DROP POLICY IF EXISTS "classes_member_read" ON arena.classes;
+CREATE POLICY "classes_member_read" ON arena.classes
+  FOR SELECT USING (id IN (SELECT arena.my_class_ids()));
+
+DROP POLICY IF EXISTS "members_teacher_read" ON arena.class_members;
+CREATE POLICY "members_teacher_read" ON arena.class_members
+  FOR SELECT USING (class_id IN (SELECT arena.my_taught_class_ids()));
+
+DROP POLICY IF EXISTS "assignments_teacher_all" ON arena.assignments;
+CREATE POLICY "assignments_teacher_all" ON arena.assignments
+  FOR ALL USING (class_id IN (SELECT arena.my_taught_class_ids()));
+DROP POLICY IF EXISTS "assignments_member_read" ON arena.assignments;
+CREATE POLICY "assignments_member_read" ON arena.assignments
+  FOR SELECT USING (class_id IN (SELECT arena.my_class_ids()));
+
+DROP POLICY IF EXISTS "diag_teacher_read" ON arena.diagnostic_sessions;
+CREATE POLICY "diag_teacher_read" ON arena.diagnostic_sessions
+  FOR SELECT USING (user_id IN (
+    SELECT cm.user_id FROM arena.class_members cm WHERE cm.class_id IN (SELECT arena.my_taught_class_ids())
+  ));
+
+-- teachers need to read their students' profiles (names)
+DROP POLICY IF EXISTS "users_teacher_read_students" ON arena.users;
+CREATE POLICY "users_teacher_read_students" ON arena.users
+  FOR SELECT USING (id IN (
+    SELECT cm.user_id FROM arena.class_members cm WHERE cm.class_id IN (SELECT arena.my_taught_class_ids())
+  ));
+
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA arena TO anon, authenticated, service_role;
+NOTIFY pgrst, 'reload config';
+
+-- 3. Trigger guard: role may only change via service_role (column REVOKE is
+--    overridden by the table-level GRANT, so enforce in a trigger instead)
+CREATE OR REPLACE FUNCTION arena.guard_role_change() RETURNS TRIGGER
+LANGUAGE plpgsql AS $$  -- NOT security definer: current_user must be the API role
+DECLARE
+  jwt_role TEXT := coalesce(current_setting('request.jwt.claims', true)::jsonb ->> 'role', '');
+BEGIN
+  IF NEW.role IS DISTINCT FROM OLD.role
+     AND jwt_role <> 'service_role'
+     AND current_user IN ('anon', 'authenticated') THEN
+    RAISE EXCEPTION 'role can only be changed by an administrator';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS guard_role_change ON arena.users;
+CREATE TRIGGER guard_role_change BEFORE UPDATE ON arena.users
+  FOR EACH ROW EXECUTE FUNCTION arena.guard_role_change();

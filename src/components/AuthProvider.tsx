@@ -9,6 +9,7 @@ export interface UserProfile {
     auth_id: string;
     display_name: string;
     grade: number;
+    role?: 'student' | 'teacher' | 'admin';
     xp: number;
     level: number;
     avatar_url: string | null;

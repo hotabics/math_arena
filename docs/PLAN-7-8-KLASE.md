@@ -354,3 +354,17 @@ Nākamais: Fāze 2 — `/join`, `diagnostic/[code]`, API, radars, skaidrojumi, P
 ### Datubāze (atrisināts 2026-08-23)
 MathArena dzīvo Supabase projektā **OpenSchool** (`bsyinlfejuysatolqtli`) atsevišķā Postgres shēmā **`arena`** — OpenSchool `public` tabulas (`users`, `participants`, `messages`…) nav aiztiktas. `schema.sql` + `schema_v2.sql` palaisti; PostgREST eksponē `arena` (`pgrst.db_schemas`); klienti lieto `db: { schema: 'arena' }` (`src/lib/supabase/schema.ts`), Realtime abonementi — `schema: 'arena'`.
 Vercel un `.env.local` norāda uz OpenSchool. Atlikušais manuālais solis: **Supabase Dashboard → Authentication → Sign In / Providers → Anonymous sign-ins → ON** (bez tā `/join` atbild "anonīmā pieteikšanās nav ieslēgta").
+
+## 9. Fāze 3 — paveikts (2026-08-23), produkcijā
+
+- [x] `/teacher` — klases izveide (nosaukums + klase → 5 zīmju kods bez 0/O/1/I), pievienošanās slēgšana/atvēršana, skolēnu skaits.
+- [x] `/teacher/class/[id]` — tabula skolēni × bloki (🟢🟡🔴 no pēdējās pabeigtās diagnostikas), minūtes, mikro-mērķis katram; bloku kopsavilkums (cik 🔴, biežākā kļūda klasē); klikšķis uz vārda → skolēna rezultātu lapa; **CSV eksports** (`;` atdalītājs, BOM — atveras Excel latviski).
+- [x] `/api/teacher` (GET klases / GET ?classId / POST create_class, toggle_class) aiz `requireRole(['teacher','admin'])`.
+- [x] `src/lib/teacher/` — `joinCode.ts`, `export.ts` (tīrs CSV, testi).
+- [x] Galvenajā lapā ikona 👩‍🏫 (tikai `role` teacher/admin).
+
+DB-līmeņa e2e tests (skolotājs → klase → skolēns `join_class` → diagnostika → skolotājs redz, anonīms neredz) atklāja un izlaboja:
+- **RLS rekursija** `classes` ↔ `class_members` → SECURITY DEFINER palīgi `my_class_ids()`, `my_taught_class_ids()`.
+- **Lomas pašpiešķiršana** — vecā "update own profile" politika ļāva skolēnam uzlikt sev `teacher`. Tagad trigeris `guard_role_change` ļauj mainīt `role` tikai service_role. (Abi labojumi iekļauti `schema_v2.sql` beigās un palaisti.)
+
+**Kā piešķirt skolotāja lomu** (vienīgais veids — apzināti): `UPDATE arena.users SET role='teacher' WHERE display_name='…';` caur `supabase db query --linked` vai Dashboard SQL editoru.
