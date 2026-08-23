@@ -60,18 +60,24 @@ export default function LoginPage() {
         }
     };
 
-    const handleGoogleLogin = async () => {
+    const handleOAuthLogin = async (provider: 'google' | 'apple') => {
         setError(null);
         const { error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
+            provider,
             options: {
                 redirectTo: `${window.location.origin}/auth/callback`,
             },
         });
         if (error) {
-            setError(error.message);
+            setError(
+                error.message.toLowerCase().includes('provider is not enabled')
+                    ? `${provider === 'apple' ? 'Apple' : 'Google'} pieslēgšanās vēl nav ieslēgta. Izmanto e-pastu vai citu veidu.`
+                    : error.message
+            );
         }
     };
+    const handleGoogleLogin = () => handleOAuthLogin('google');
+    const handleAppleLogin = () => handleOAuthLogin('apple');
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-zinc-950 px-4">
@@ -249,6 +255,17 @@ export default function LoginPage() {
                             />
                         </svg>
                         Pieslēgties ar Google
+                    </button>
+
+                    {/* Apple OAuth */}
+                    <button
+                        onClick={handleAppleLogin}
+                        className="w-full mt-2 py-3 bg-zinc-100 hover:bg-white text-zinc-900 font-medium rounded-xl transition-all duration-200 flex items-center justify-center gap-3"
+                    >
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M16.365 1.43c0 1.14-.47 2.2-1.22 3.01-.8.87-2.1 1.54-3.17 1.45-.13-1.1.43-2.26 1.16-3.02.8-.86 2.18-1.5 3.23-1.44zM20.9 17.18c-.53 1.2-.78 1.74-1.46 2.8-.95 1.47-2.29 3.3-3.95 3.31-1.47.02-1.85-.96-3.85-.95-2 .01-2.42.97-3.9.95-1.66-.02-2.93-1.67-3.88-3.14C1.2 16.1.93 11.25 2.75 8.63c1.3-1.86 3.35-2.95 5.27-2.95 1.96 0 3.19 1.08 4.81 1.08 1.57 0 2.53-1.08 4.8-1.08 1.7 0 3.5.93 4.79 2.53-4.2 2.3-3.52 8.3-1.52 8.97z" />
+                        </svg>
+                        Pieslēgties ar Apple
                     </button>
                 </div>
 
