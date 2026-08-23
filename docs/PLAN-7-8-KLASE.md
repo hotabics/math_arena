@@ -403,5 +403,5 @@ Iedotā atslēga `sk-proj-…NGwA` pēc OpenAI atbildes ir **nederīga** (`inval
 - [x] `/diagnostic` sākums — iepriekšējo radaru saraksts (ar saitēm), dienas kopš pēdējā, ieteikums ~6 nedēļas; poga "Atkārtot diagnostiku".
 - [x] Skolotāja tabula — ↑/↓ pie šūnas pret iepriekšējo reizi (tooltip ar iepriekšējo krāsu); API dod `previousRadar`.
 
-### ⚠️ OpenAI atslēga (joprojām)
-Arī otrā iedotā atslēga (`…laIA`, 164 zīmes — formāts pareizs) OpenAI atbild `invalid_api_key`. Produkcijā nav uzlikta. Derīga ir `whiterabbit/.env` atslēga (tas pats konts) — vajag atļauju to lietot, vai jaunu atslēgu no platform.openai.com → API keys (pārliecinies, ka projekts ir tas, kam ir billing).
+### OpenAI atslēga — atrisināts (2026-08-23)
+Derīga atslēga (`…76IA`) uzlikta `.env.local` un Vercel production; produkcijā pārbaudīts `/api/chat` learn režīmā — Sokrāts atbild, `learnSolved: true`.
