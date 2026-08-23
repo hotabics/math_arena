@@ -84,7 +84,7 @@ export function useSession(): UseSessionReturn {
                 'postgres_changes',
                 {
                     event: 'UPDATE',
-                    schema: 'public',
+                    schema: 'arena',
                     table: 'chat_sessions',
                     filter: `id=eq.${activeSession.id}`,
                 },

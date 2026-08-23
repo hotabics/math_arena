@@ -83,7 +83,7 @@ export function useCoopRoom(roomId: string | null, userId: string | null, displa
         // Room state changes
         channel.on(
             'postgres_changes',
-            { event: '*', schema: 'public', table: 'coop_rooms', filter: `id=eq.${roomId}` },
+            { event: '*', schema: 'arena', table: 'coop_rooms', filter: `id=eq.${roomId}` },
             (payload) => {
                 if (payload.new) {
                     // eslint-disable-next-line @typescript-eslint/no-explicit-any

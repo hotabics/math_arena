@@ -351,6 +351,6 @@ Nākamais: Fāze 2 — `/join`, `diagnostic/[code]`, API, radars, skaidrojumi, P
 - [x] `src/lib/diagnostics/` — `radar.ts` (tīrs vērtējums, testi), `blocks.ts`, `microGoals.ts` (37 tagi), `useDiagnosticRun.ts`.
 - [x] Galvenajā lapā ikona 🎯 → `/diagnostic`.
 
-### ⚠️ Bloķētājs: datubāze
-`.env.local` un Vercel produkcija norāda uz Supabase projektu **Eskola** (`xlzgagatlmlperobaddq`), kurā ir eSkola tabulas (t.sk. sava `users`). math_arena `schema.sql` tur nekad nav palaists un to **nedrīkst** palaist (konflikts ar eSkola `users`). Vercel env `NEXT_PUBLIC_SUPABASE_URL` vērtībai ir pielipis burtisks `\n`.
-Risinājums: atsevišķs Supabase projekts math_arena → palaist `schema.sql`, tad `schema_v2.sql` → ieslēgt Anonymous sign-ins → atjaunot Vercel env (`vercel env rm/add`) → redeploy.
+### Datubāze (atrisināts 2026-08-23)
+MathArena dzīvo Supabase projektā **OpenSchool** (`bsyinlfejuysatolqtli`) atsevišķā Postgres shēmā **`arena`** — OpenSchool `public` tabulas (`users`, `participants`, `messages`…) nav aiztiktas. `schema.sql` + `schema_v2.sql` palaisti; PostgREST eksponē `arena` (`pgrst.db_schemas`); klienti lieto `db: { schema: 'arena' }` (`src/lib/supabase/schema.ts`), Realtime abonementi — `schema: 'arena'`.
+Vercel un `.env.local` norāda uz OpenSchool. Atlikušais manuālais solis: **Supabase Dashboard → Authentication → Sign In / Providers → Anonymous sign-ins → ON** (bez tā `/join` atbild "anonīmā pieteikšanās nav ieslēgta").
