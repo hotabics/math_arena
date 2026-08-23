@@ -27,14 +27,22 @@ export interface UseStratagemDeckReturn {
     consumeEffect: () => void;
 }
 
-export function useStratagemDeck(): UseStratagemDeckReturn {
+export interface DeckOptions {
+    /** Restrict the deck to these card ids, all unlocked (learn mode / radar gating). */
+    allowedIds?: readonly string[];
+}
+
+export function useStratagemDeck(options: DeckOptions = {}): UseStratagemDeckReturn {
+    const { allowedIds } = options;
     const [cardStates, setCardStates] = useState<DeckCardState[]>(
-        STRATAGEM_DECK.map((card) => ({
-            id: card.id,
-            unlocked: card.unlockAt === 0,
-            cooldownRemaining: 0,
-            timesPlayed: 0,
-        }))
+        STRATAGEM_DECK
+            .filter((card) => !allowedIds || allowedIds.includes(card.id))
+            .map((card) => ({
+                id: card.id,
+                unlocked: allowedIds ? true : card.unlockAt === 0,
+                cooldownRemaining: 0,
+                timesPlayed: 0,
+            }))
     );
 
     const [activeEffect, setActiveEffect] = useState<CardEffect | null>(null);

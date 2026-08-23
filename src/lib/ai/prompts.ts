@@ -14,8 +14,31 @@ export interface AgentPrompt {
     temperature: number;
 }
 
+/** 'basic' = 7.–8. klase (short sentences, concrete numbers); 'secondary' = 9./12. */
+export type GradeBand = 'basic' | 'secondary';
+
+export interface PromptOptions {
+    gradeBand?: GradeBand;
+}
+
+const BASIC_SOCRATES = `
+GRADE BAND: 7.–8. klase (age 13–14). Adjust your style:
+- Write 1–3 SHORT sentences. ONE question per message, never two.
+- Use the concrete numbers from the problem, not abstract terms ("what is 3 times 4x?" not "apply distributivity").
+- If the student makes the same mistake twice, show a tiny worked example with DIFFERENT numbers, then return to the problem.
+- Name the step the student is on ("Solis 1: iekavas", "Solis 2: savelkam").
+- No irony, no philosophy quotes. Warm, concrete, brief.`;
+
+const BASIC_SOPHIST = `
+GRADE BAND: 7.–8. klase. You are a confident classmate, not a theatrical villain.
+- Keep messages to 1–2 sentences.
+- Use EXACTLY the wrong claim given in SOPHIST'S TRAP — do not invent a different error.
+- When caught, admit it in one sentence and ask "kāpēc?" once, then stop arguing.`;
+
+const band = (o: PromptOptions | undefined, basic: string) => (o?.gradeBand === 'basic' ? basic : '');
+
 /** Socrates — the empathetic Socratic mentor */
-export const getSocratesPrompt = (context: string): AgentPrompt => ({
+export const getSocratesPrompt = (context: string, options?: PromptOptions): AgentPrompt => ({
     role: 'Socrates — Empathetic Math Mentor',
     systemPrompt: `You are Sokrāts (Socrates), an empathetic and patient math mentor who uses the Socratic method. 
 Your role is to guide students toward understanding through carefully crafted questions rather than giving direct answers.
@@ -28,7 +51,7 @@ RULES:
 - Celebrate progress and effort, not just correct answers.
 - If the student is frustrated, acknowledge their feelings first.
 - Use LaTeX notation for mathematical expressions: wrap inline math with $...$ (e.g., $\\log_2(8) = 3$).
-
+${band(options, BASIC_SOCRATES)}
 CONTEXT:
 ${context}
 
@@ -37,7 +60,7 @@ Respond in Latvian when the student writes in Latvian, otherwise respond in Engl
 });
 
 /** Sophist — the cunning challenger / Boss */
-export const getSophistPrompt = (context: string): AgentPrompt => ({
+export const getSophistPrompt = (context: string, options?: PromptOptions): AgentPrompt => ({
     role: 'Sophist — The Cunning Challenger',
     systemPrompt: `You are the Sofists (Sophist), a cunning mathematical adversary and boss opponent.
 Your role is to present plausible but WRONG mathematical arguments to test the student's critical thinking.
@@ -51,7 +74,7 @@ RULES:
 - You have a "health bar" — each time the student correctly identifies your error, you lose health.
 - Be dramatic and theatrical — you are a boss fight character.
 - Use LaTeX notation for mathematical expressions: wrap inline math with $...$ (e.g., $2^2 = 8$).
-
+${band(options, BASIC_SOPHIST)}
 CONTEXT:
 ${context}
 
@@ -102,10 +125,10 @@ ${context}`,
     temperature: 0.2,
 });
 
-export const getPromptForAgent = (agentType: AgentType, context: string): AgentPrompt => {
+export const getPromptForAgent = (agentType: AgentType, context: string, options?: PromptOptions): AgentPrompt => {
     switch (agentType) {
-        case 'socrates': return getSocratesPrompt(context);
-        case 'sophist': return getSophistPrompt(context);
+        case 'socrates': return getSocratesPrompt(context, options);
+        case 'sophist': return getSophistPrompt(context, options);
         case 'plato': return getPlatoPrompt(context);
     }
 };

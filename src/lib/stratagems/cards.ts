@@ -5,7 +5,7 @@
  * Cards unlock based on student progress during the boss fight.
  */
 
-export type CardEffect = 'hint' | 'analyze' | 'counter' | 'shield' | 'double_damage' | 'reveal';
+export type CardEffect = 'hint' | 'analyze' | 'counter' | 'shield' | 'double_damage' | 'reveal' | 'worked_example';
 
 export interface StratagemCard {
     id: string;
@@ -92,7 +92,36 @@ export const STRATAGEM_DECK: StratagemCard[] = [
         promptInjection:
             'STRATAGEM CARD PLAYED: "Wisdom Path". Reveal an entirely ALTERNATIVE approach to solve this problem. Show the student that mathematics offers multiple paths to the same truth. Be inspiring and insightful.',
     },
+    {
+        id: 'worked_example',
+        name: 'Paraugs',
+        icon: '📖',
+        description: 'Sokrāts parāda pilnu risinājumu līdzīgam uzdevumam',
+        effect: 'worked_example',
+        /** Never unlocked by boss-fight progress — only via learn mode / red radar blocks */
+        unlockAt: 999,
+        cooldownTurns: 3,
+        promptInjection:
+            'STRATAGEM CARD PLAYED: "Worked Example". For THIS message only, the "never give the answer" rule is suspended for an EXAMPLE problem: invent a DIFFERENT problem of the same type with different numbers and solve it COMPLETELY yourself — every step written out, each step named (Solis 1, Solis 2, …), final answer stated. Ask NO questions. Do NOT touch the student\'s actual numbers. End with exactly: "Tagad tavs uzdevums — sāc ar 1. soli."',
+    },
 ];
+
+/** Radar colour of a block (from diagnostics) → which card ids are available there. */
+export type RadarColor = 'green' | 'yellow' | 'red';
+
+export const CARDS_BY_RADAR: Readonly<Record<RadarColor, readonly string[]>> = {
+    green: ['hint', 'analyze', 'counter', 'shield', 'double_damage', 'reveal'],
+    yellow: ['hint', 'analyze', 'shield', 'reveal'],
+    red: ['hint', 'worked_example'],
+};
+
+/** Cards available in "Apgūsti" (learn) mode — mentoring only, no combat cards. */
+export const LEARN_MODE_CARDS: readonly string[] = ['hint', 'worked_example', 'reveal'];
+
+export function cardsForRadar(color: RadarColor | undefined): StratagemCard[] {
+    const ids = color ? CARDS_BY_RADAR[color] : CARDS_BY_RADAR.green;
+    return STRATAGEM_DECK.filter((c) => ids.includes(c.id));
+}
 
 /**
  * Get the prompt injection string for a given card effect

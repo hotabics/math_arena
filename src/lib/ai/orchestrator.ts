@@ -9,7 +9,7 @@
  */
 
 import OpenAI from 'openai';
-import { AgentType, getPromptForAgent } from './prompts';
+import { AgentType, getPromptForAgent, type GradeBand } from './prompts';
 import { BossScenario } from './scenarios';
 import { type CardEffect, getCardPromptInjection } from '../stratagems/cards';
 import { validateSteps, type StepValidation } from '../sandbox/pyodide';
@@ -47,6 +47,18 @@ export interface OrchestratorResponse {
     message: string;
     platoEvaluation: PlatoEvaluation | null;
     bossHealthDamage: number;
+}
+
+/**
+ * Combine the two SymPy readings of a Plato step.
+ * Returns null when neither reading parsed (SymPy has no opinion).
+ */
+function sympyVerdict(diff: StepValidation, value: StepValidation): StepValidation | null {
+    const parsed = (r: StepValidation) => !r.explanation.startsWith('Parse error') && r.explanation !== 'Sandbox execution error';
+    if (parsed(diff) && diff.isCorrect) return diff;
+    if (parsed(value) && value.isCorrect) return { ...value, explanation: 'Correct (value matches)' };
+    if (parsed(diff) && parsed(value)) return { ...diff, isCorrect: false, explanation: `Neither reading is 0: ${diff.simplified}` };
+    return null;
 }
 
 /**
@@ -140,8 +152,10 @@ export async function orchestrate(
     currentAgent: AgentType,
     isBossFightActive: boolean,
     cardEffect?: CardEffect,
-    studentContext?: string
+    studentContext?: string,
+    options: { gradeBand?: GradeBand; mentorOnly?: boolean } = {}
 ): Promise<OrchestratorResponse> {
+    const promptOptions = { gradeBand: options.gradeBand ?? (scenario.grade <= 8 ? 'basic' : 'secondary') };
     const scenarioContext = `
 CURRENT PROBLEM: ${scenario.problemText}
 CORRECT ANSWER: ${scenario.correctAnswer}
@@ -155,45 +169,43 @@ ${studentContext ? `\n${studentContext}` : ''}
     // Step 1: Evaluate with Plato
     let platoEvaluation: PlatoEvaluation | null = null;
 
-    if (messages.length > 1) {
+    if (messages.length > 1 || options.mentorOnly) {
         try {
             const platoPrompt = getPromptForAgent('plato', scenarioContext);
             const platoRaw = await callOpenAI(platoPrompt.systemPrompt, messages, platoPrompt.temperature);
             platoEvaluation = parsePlatoEvaluation(platoRaw);
 
-            // Step 1b: SymPy ground-truth validation for each step
+            // Step 1b: SymPy ground-truth validation for each step.
+            // Plato is inconsistent about `expected`: sometimes "difference that
+            // should be 0", sometimes the plain value. We test both readings and
+            // only override the AI verdict when SymPy can PROVE one of them.
             if (platoEvaluation.steps.length > 0) {
                 try {
-                    const stepsToValidate = platoEvaluation.steps
-                        .filter((s) => s.expected)
-                        .map((s) => ({ expression: s.expected!, expected: '0' }));
+                    const withExpected = platoEvaluation.steps.filter((s) => s.expected);
+                    if (withExpected.length > 0) {
+                        const asDifference = withExpected.map((s) => ({ expression: s.expected!, expected: '0' }));
+                        const asValue = withExpected.map((s) => ({ expression: `(${s.expression}) - (${s.expected})`, expected: '0' }));
+                        const [diffResults, valueResults] = await Promise.all([validateSteps(asDifference), validateSteps(asValue)]);
 
-                    if (stepsToValidate.length > 0) {
-                        const sympyResults = await validateSteps(stepsToValidate);
+                        platoEvaluation.steps = platoEvaluation.steps.map((step) => {
+                            const idx = withExpected.indexOf(step);
+                            if (idx < 0) return step;
+                            const verdict = sympyVerdict(diffResults[idx], valueResults[idx]);
+                            if (verdict === null) return { ...step, sympyResult: diffResults[idx] };
+                            const changed = verdict.isCorrect !== step.isCorrect;
+                            return {
+                                ...step,
+                                sympyResult: verdict,
+                                isCorrect: verdict.isCorrect,
+                                explanation: changed ? `${step.explanation} [SymPy: ${verdict.explanation}]` : step.explanation,
+                            };
+                        });
 
-                        // Merge SymPy results back into Plato steps
-                        let sympyIdx = 0;
-                        for (const step of platoEvaluation.steps) {
-                            if (step.expected && sympyIdx < sympyResults.length) {
-                                step.sympyResult = sympyResults[sympyIdx];
-                                // SymPy overrides AI if they disagree
-                                if (sympyResults[sympyIdx].isCorrect !== step.isCorrect) {
-                                    step.isCorrect = sympyResults[sympyIdx].isCorrect;
-                                    step.explanation += ` [SymPy: ${sympyResults[sympyIdx].explanation}]`;
-                                }
-                                sympyIdx++;
-                            }
-                        }
-
-                        // Recalculate overall correctness based on SymPy-validated steps
                         const allCorrect = platoEvaluation.steps.every((s) => s.isCorrect);
-                        if (platoEvaluation.isCorrect !== allCorrect) {
-                            platoEvaluation.isCorrect = allCorrect;
-                        }
+                        platoEvaluation.isCorrect = allCorrect;
                     }
                 } catch (sympyError) {
                     console.error('SymPy validation failed (non-fatal):', sympyError);
-                    // Continue without SymPy — AI evaluation still valid
                 }
             }
         } catch (error) {
@@ -204,7 +216,9 @@ ${studentContext ? `\n${studentContext}` : ''}
     // Step 2: Determine which agent responds
     let respondingAgent: AgentType = currentAgent;
 
-    if (isBossFightActive) {
+    if (options.mentorOnly) {
+        respondingAgent = 'socrates';
+    } else if (isBossFightActive) {
         // In boss fight mode, toggle between Sophist and Socrates
         // Sophist speaks when boss is "attacking", Socrates when mentoring
         if (platoEvaluation && platoEvaluation.isCorrect) {
@@ -217,7 +231,7 @@ ${studentContext ? `\n${studentContext}` : ''}
     }
 
     // Step 3: Generate response from selected agent
-    const agentPrompt = getPromptForAgent(respondingAgent, scenarioContext);
+    const agentPrompt = getPromptForAgent(respondingAgent, scenarioContext, promptOptions);
 
     // Add Plato's hint and step results to the context if available
     let enrichedMessages = [...messages];

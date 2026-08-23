@@ -368,3 +368,17 @@ DB-līmeņa e2e tests (skolotājs → klase → skolēns `join_class` → diagno
 - **Lomas pašpiešķiršana** — vecā "update own profile" politika ļāva skolēnam uzlikt sev `teacher`. Tagad trigeris `guard_role_change` ļauj mainīt `role` tikai service_role. (Abi labojumi iekļauti `schema_v2.sql` beigās un palaisti.)
 
 **Kā piešķirt skolotāja lomu** (vienīgais veids — apzināti): `UPDATE arena.users SET role='teacher' WHERE display_name='…';` caur `supabase db query --linked` vai Dashboard SQL editoru.
+
+## 10. Fāze 4 — paveikts (2026-08-23), produkcijā
+
+- [x] `/learn` — tēmu izvēle pēc pēdējā radara (🔴 vispirms), `/learn/[blockId]` — viens ģenerēts uzdevums, Sokrāts (tikai mentors, Sofists izslēgts), kārtis *Mājiens*, *Paraugs*, *Gudro ceļš*; "Atrisināti" skaitītājs, "Nākamais uzdevums" = jauns seed.
+- [x] `prompts.ts` — `gradeBand: 'basic' | 'secondary'`; 7.–8. klasei Sokrāts raksta 1–3 īsus teikumus, vienu jautājumu, ar uzdevuma skaitļiem, nosauc soli. Automātiski `basic`, ja `scenario.grade ≤ 8` — tātad arī Arēnā 7.–8. kl. bosiem.
+- [x] Jauna kārts **Paraugs** (`worked_example`): Sokrāts pilnībā atrisina *citu* tāda paša tipa uzdevumu — "nekad nedod atbildi" paliek spēkā skolēna uzdevumam. `CARDS_BY_RADAR` (🟢 visas / 🟡 4 / 🔴 Mājiens + Paraugs) un `useStratagemDeck({ allowedIds })` — gatavs Fāzei 5.
+- [x] `/api/chat` — `mode: 'learn', learn: { blockId, seed }`: serveris pats pārbūvē uzdevumu no seed (klients nevar viltot atbildi); `learnSolved` = deterministiska pārbaude `answerCheck.ts` (pēdējais skaitlis / daļa / `x ≥ -3` / `2x - 3`) VAI Platons. Kāršu pieprasījumi neraksta `student_models`.
+- [x] Platons vērtē jau pirmo ziņu mentora režīmā.
+
+### Izlabota esoša Arēnas kļūda
+Platons `expected` laukā mēdz rakstīt vērtību (`-1`), nevis starpību; orkestrators to sūtīja SymPy kā "jābūt 0" → **pareizas atbildes tika pārrakstītas uz nepareizām** (pārbaudīts: `-25 − (−24) = −1` → `isCorrect: false`). Tagad SymPy testē abas interpretācijas un pārraksta AI tikai, ja var pierādīt; parsēšanas kļūda → AI vērdikts paliek.
+
+### ⚠️ OpenAI atslēga
+`OPENAI_API_KEY` gan `.env.local`, gan Vercel produkcijā ir **nederīga** (401) — Arēna/Apgūsti produkcijā nestrādās, kamēr nav jaunas atslēgas (`vercel env add OPENAI_API_KEY production`). Lokālais tests veikts ar pagaidu derīgu atslēgu (nav saglabāta).

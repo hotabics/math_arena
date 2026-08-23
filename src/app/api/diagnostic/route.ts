@@ -28,6 +28,18 @@ export async function GET(request: NextRequest) {
     const { supabase, userId } = await currentUser();
     if (!userId) return unauthorized();
 
+    if (request.nextUrl.searchParams.get('latest') === '1') {
+        const { data } = await supabase
+            .from('diagnostic_sessions')
+            .select('session_code, grade, radar, finished_at')
+            .eq('user_id', userId)
+            .not('finished_at', 'is', null)
+            .order('finished_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        return NextResponse.json({ latest: data ?? null });
+    }
+
     const { data, error } = await supabase
         .from('diagnostic_sessions')
         .select('session_code, grade, answers, radar, total_ms, started_at, finished_at, user:users(display_name)')

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { orchestrate, ChatMessage } from '@/lib/ai/orchestrator';
-import { getDefaultScenario } from '@/lib/ai/scenarios';
+import { getDefaultScenario, type BossScenario } from '@/lib/ai/scenarios';
+import { buildLearnScenario } from '@/lib/learn/buildLearnScenario';
+import { isAnswerInMessage } from '@/lib/learn/answerCheck';
+import type { BlockId } from '@/lib/generators';
 import { AgentType } from '@/lib/ai/prompts';
 import type { CardEffect } from '@/lib/stratagems/cards';
 import { getOrCreateModel, updateModel, getStudentContext } from '@/lib/ai/studentModel';
@@ -13,11 +16,13 @@ export async function POST(request: NextRequest) {
             message,
             messages = [],
             agentType = 'socrates' as AgentType,
-            isBossFightActive = true,
+            isBossFightActive: isBossFightActiveRaw = true,
             cardEffect = null as CardEffect | null,
             userId,
             bossHealth = 100,
             isDailyChallenge = false,
+            mode = 'arena' as 'arena' | 'learn',
+            learn = null as { blockId: BlockId; seed: string } | null,
         } = body;
 
         if (!message || typeof message !== 'string') {
@@ -40,7 +45,8 @@ export async function POST(request: NextRequest) {
             },
         ];
 
-        const scenario = getDefaultScenario();
+        const isLearn = mode === 'learn' && learn && typeof learn.seed === 'string' && /^[AB][1-5]$/.test(String(learn.blockId));
+        const scenario: BossScenario = isLearn ? buildLearnScenario(learn.blockId, learn.seed).scenario : getDefaultScenario();
 
         // Get student context for adaptive behavior
         let studentContextStr: string | undefined;
@@ -55,17 +61,23 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        const isBossFightActive = isLearn ? false : isBossFightActiveRaw;
         const result = await orchestrate(
             chatMessages,
             scenario,
             agentType,
             isBossFightActive,
             cardEffect ?? undefined,
-            studentContextStr
+            studentContextStr,
+            isLearn ? { gradeBand: 'basic', mentorOnly: true } : {}
         );
 
-        // Update student model (async, non-blocking)
-        if (userId && result.platoEvaluation) {
+        const learnSolved = isLearn
+            ? isAnswerInMessage(message, scenario.correctAnswer) || (result.platoEvaluation?.isCorrect === true && (result.platoEvaluation?.progress ?? 0) >= 90)
+            : null;
+
+        // Update student model (async, non-blocking). Skip card requests — they are not the student's reasoning.
+        if (userId && result.platoEvaluation && !cardEffect) {
             updateModel(userId, result.platoEvaluation, scenario.topic).catch((e) =>
                 console.error('Failed to update student model:', e)
             );
@@ -102,6 +114,7 @@ export async function POST(request: NextRequest) {
             platoEvaluation: result.platoEvaluation,
             bossHealthDamage: result.bossHealthDamage,
             xp: xpResult,
+            learnSolved,
         });
     } catch (error) {
         console.error('Chat API error:', error);
