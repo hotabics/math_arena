@@ -342,3 +342,15 @@ Pedagoģiski lēmumi, kas jāzina skolotājam:
 Atlikušais no §3.2 ieceres: otrs šablons katrā blokā (piem. `negIntMulDiv`, `percentOfPath`) — pievienot, kad pirmais klases tests parādīs, kur vajag vairāk variācijas.
 
 Nākamais: Fāze 2 — `/join`, `diagnostic/[code]`, API, radars, skaidrojumi, Print.
+
+## 8. Fāze 2 — paveikts (2026-08-23), produkcijā https://arena.scrim42.com
+
+- [x] `/join` — klases kods + vārds → Supabase anonīmā pieteikšanās → `join_class()` (SECURITY DEFINER, `schema_v2.sql` §9). **Supabase Auth → Providers → Anonymous sign-ins jāieslēdz.**
+- [x] `/api/diagnostic` — `start` (kods `TEST-{7|8}-XXXX`, seed), `PATCH` autosave, `finish` → radars + ieraksts `student_models` (`misconceptions`, `topics_struggling`, `topics_mastered`).
+- [x] `/diagnostic` sākuma ekrāns, `/diagnostic/[code]` tests (progresa josla, bez taimera, tāfele, localStorage atjaunošana), `/diagnostic/[code]/result` (radars 🟢🟡🔴, kļūdu skaidrojumi: skaitļu taisne / daļu joslas / nevienādības pārbaude, mikro-mērķis, druka).
+- [x] `src/lib/diagnostics/` — `radar.ts` (tīrs vērtējums, testi), `blocks.ts`, `microGoals.ts` (37 tagi), `useDiagnosticRun.ts`.
+- [x] Galvenajā lapā ikona 🎯 → `/diagnostic`.
+
+### ⚠️ Bloķētājs: datubāze
+`.env.local` un Vercel produkcija norāda uz Supabase projektu **Eskola** (`xlzgagatlmlperobaddq`), kurā ir eSkola tabulas (t.sk. sava `users`). math_arena `schema.sql` tur nekad nav palaists un to **nedrīkst** palaist (konflikts ar eSkola `users`). Vercel env `NEXT_PUBLIC_SUPABASE_URL` vērtībai ir pielipis burtisks `\n`.
+Risinājums: atsevišķs Supabase projekts math_arena → palaist `schema.sql`, tad `schema_v2.sql` → ieslēgt Anonymous sign-ins → atjaunot Vercel env (`vercel env rm/add`) → redeploy.
