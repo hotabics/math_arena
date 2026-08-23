@@ -11,6 +11,7 @@ export interface StudentRow {
     finishedAt: string | null;
     totalMs: number | null;
     radar: Partial<Record<BlockId, RadarColor>>;
+    previousRadar?: Partial<Record<BlockId, RadarColor>> | null;
     answers: { blockId: BlockId; isCorrect: boolean; misconceptionTag: string | null }[];
 }
 

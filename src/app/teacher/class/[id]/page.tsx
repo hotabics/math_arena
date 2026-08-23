@@ -7,6 +7,7 @@ import type { RadarColor } from '@/lib/diagnostics/radar';
 import type { BlockId } from '@/lib/generators';
 import { microGoalFor } from '@/lib/diagnostics/microGoals';
 import { toCsv, type StudentRow } from '@/lib/teacher/export';
+import { trendOf, TREND_ICON } from '@/lib/diagnostics/delta';
 
 interface Payload { class: { id: string; name: string; grade: number; joinCode: string }; students: StudentRow[] }
 
@@ -68,7 +69,7 @@ export default function ClassPage({ params }: { params: Promise<{ id: string }> 
                     <div>
                         <Link href="/teacher" className="text-xs text-zinc-400 hover:text-zinc-200">← Klases</Link>
                         <h1 className="text-2xl font-bold">{data.class.name} · {data.class.grade}. klase</h1>
-                        <p className="text-sm text-zinc-400">Kods <span className="font-mono text-emerald-300">{data.class.joinCode}</span> · {finished}/{data.students.length} pabeiguši diagnostiku</p>
+                        <p className="text-sm text-zinc-400">Kods <span className="font-mono text-emerald-300">{data.class.joinCode}</span> · {finished}/{data.students.length} pabeiguši diagnostiku · ↑↓ = izmaiņa pret iepriekšējo reizi</p>
                     </div>
                     <button onClick={downloadCsv} disabled={!data.students.length} className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm disabled:opacity-40">⬇️ CSV</button>
                 </header>
@@ -107,7 +108,13 @@ export default function ClassPage({ params }: { params: Promise<{ id: string }> 
                                         </td>
                                         {blocks.map((b) => {
                                             const c = s.radar[b];
-                                            return <td key={b} className={`text-center px-2 py-2 ${c ? CELL[c] : 'text-zinc-600'}`}>{c ? DOT[c] : '–'}</td>;
+                                            const t = c && s.previousRadar ? trendOf(s.previousRadar[b], c) : null;
+                                            const arrow = t && t !== 'new' && t !== 'same' ? TREND_ICON[t] : '';
+                                            return (
+                                                <td key={b} className={`text-center px-2 py-2 ${c ? CELL[c] : 'text-zinc-600'}`} title={t ? `Iepriekš: ${s.previousRadar?.[b] ?? '–'}` : undefined}>
+                                                    {c ? DOT[c] : '–'}{arrow && <span className={`ml-0.5 text-xs ${t === 'up' ? 'text-emerald-300' : 'text-rose-300'}`}>{arrow}</span>}
+                                                </td>
+                                            );
                                         })}
                                         <td className="text-center px-2 py-2 text-zinc-400">{s.totalMs ? Math.round(s.totalMs / 60000) : '–'}</td>
                                         <td className="px-2 py-2 text-xs text-zinc-400 max-w-xs">{s.sessionCode ? microGoalFor(top) : ''}</td>

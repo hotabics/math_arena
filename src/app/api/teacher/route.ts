@@ -45,7 +45,11 @@ export async function GET(request: NextRequest) {
         : { data: [] };
 
     const latest = new Map<string, NonNullable<typeof sessions>[number]>();
-    for (const s of sessions ?? []) if (!latest.has(s.user_id)) latest.set(s.user_id, s);
+    const previous = new Map<string, NonNullable<typeof sessions>[number]>();
+    for (const s of sessions ?? []) {
+        if (!latest.has(s.user_id)) latest.set(s.user_id, s);
+        else if (!previous.has(s.user_id)) previous.set(s.user_id, s);
+    }
 
     const students: StudentRow[] = (members ?? []).map((m) => {
         const s = latest.get(m.user_id);
@@ -57,6 +61,7 @@ export async function GET(request: NextRequest) {
             finishedAt: s?.finished_at ?? null,
             totalMs: s?.total_ms ?? null,
             radar: s?.radar ?? {},
+            previousRadar: previous.get(m.user_id)?.radar ?? null,
             answers: (s?.answers ?? []) as StudentRow['answers'],
         };
     }).sort((a, b) => a.displayName.localeCompare(b.displayName, 'lv'));

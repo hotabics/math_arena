@@ -28,6 +28,17 @@ export async function GET(request: NextRequest) {
     const { supabase, userId } = await currentUser();
     if (!userId) return unauthorized();
 
+    if (request.nextUrl.searchParams.get('history') === '1') {
+        const { data } = await supabase
+            .from('diagnostic_sessions')
+            .select('session_code, grade, radar, finished_at, total_ms')
+            .eq('user_id', userId)
+            .not('finished_at', 'is', null)
+            .order('finished_at', { ascending: false })
+            .limit(20);
+        return NextResponse.json({ history: data ?? [] });
+    }
+
     if (request.nextUrl.searchParams.get('latest') === '1') {
         const { data } = await supabase
             .from('diagnostic_sessions')
@@ -46,7 +57,22 @@ export async function GET(request: NextRequest) {
         .eq('session_code', code)
         .single();
     if (error || !data) return NextResponse.json({ error: 'Sesija nav atrasta.' }, { status: 404 });
-    return NextResponse.json(data);
+
+    // Previous finished run of the same student & grade (for the radar delta).
+    const { data: owner } = await supabase.from('diagnostic_sessions').select('user_id').eq('session_code', code).single();
+    const { data: prev } = data.finished_at && owner
+        ? await supabase
+            .from('diagnostic_sessions')
+            .select('session_code, radar, finished_at')
+            .eq('user_id', owner.user_id)
+            .eq('grade', data.grade)
+            .not('finished_at', 'is', null)
+            .lt('finished_at', data.finished_at)
+            .order('finished_at', { ascending: false })
+            .limit(1)
+            .maybeSingle()
+        : { data: null };
+    return NextResponse.json({ ...data, previous: prev ?? null });
 }
 
 /** POST /api/diagnostic { action: 'start', grade } | { action: 'finish', code, answers } */

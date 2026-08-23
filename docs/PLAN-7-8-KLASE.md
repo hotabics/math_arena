@@ -394,3 +394,14 @@ Platons `expected` laukā mēdz rakstīt vērtību (`-1`), nevis starpību; orke
 
 ### ⚠️ OpenAI atslēga
 Iedotā atslēga `sk-proj-…NGwA` pēc OpenAI atbildes ir **nederīga** (`invalid_api_key` arī uz chat completion). Uzlikta `.env.local` un Vercel production, kā prasīts, bet Arēna/Apgūsti/bosi produkcijā atbildēs ar kļūdu, kamēr nav derīgas atslēgas. Lokālie testi veikti ar pagaidu derīgu atslēgu (nav saglabāta).
+
+## 12. Fāze 6 — paveikts (2026-08-23), produkcijā
+
+- [x] `src/lib/diagnostics/delta.ts` — `radarDelta`, `trendOf` (🔴<🟡<🟢), `summarizeDelta`; testi.
+- [x] `/api/diagnostic?history=1` (pēdējās 20 pabeigtās), `GET ?code=` tagad atgriež `previous` (iepriekšējā tās pašas klases pabeigtā sesija).
+- [x] Rezultātu lapa — sadaļa "Salīdzinājums ar <datums>": katram blokam 🔴→🟢 ↑ / ↓ / =, teksts "Pieaugums N tēmās / Kritums — pārrunā ar skolotāju". Iet arī uz druku.
+- [x] `/diagnostic` sākums — iepriekšējo radaru saraksts (ar saitēm), dienas kopš pēdējā, ieteikums ~6 nedēļas; poga "Atkārtot diagnostiku".
+- [x] Skolotāja tabula — ↑/↓ pie šūnas pret iepriekšējo reizi (tooltip ar iepriekšējo krāsu); API dod `previousRadar`.
+
+### ⚠️ OpenAI atslēga (joprojām)
+Arī otrā iedotā atslēga (`…laIA`, 164 zīmes — formāts pareizs) OpenAI atbild `invalid_api_key`. Produkcijā nav uzlikta. Derīga ir `whiterabbit/.env` atslēga (tas pats konts) — vajag atļauju to lietot, vai jaunu atslēgu no platform.openai.com → API keys (pārliecinies, ka projekts ir tas, kam ir billing).
