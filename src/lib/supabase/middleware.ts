@@ -35,7 +35,7 @@ export async function updateSession(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     // Public routes that don't require authentication
-    const isAuthRoute = request.nextUrl.pathname.startsWith('/auth');
+    const isAuthRoute = request.nextUrl.pathname.startsWith('/auth') || request.nextUrl.pathname === '/join';
     const isApiRoute = request.nextUrl.pathname.startsWith('/api');
     const isStaticAsset =
         request.nextUrl.pathname.startsWith('/_next') ||
@@ -49,7 +49,7 @@ export async function updateSession(request: NextRequest) {
     }
 
     // If authenticated and on auth page, redirect to home
-    if (user && isAuthRoute && !request.nextUrl.pathname.startsWith('/auth/callback')) {
+    if (user && isAuthRoute && !request.nextUrl.pathname.startsWith('/auth/callback') && request.nextUrl.pathname !== '/join') {
         const url = request.nextUrl.clone();
         url.pathname = '/';
         return NextResponse.redirect(url);

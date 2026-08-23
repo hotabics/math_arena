@@ -5,11 +5,12 @@
  */
 
 import OpenAI from 'openai';
+import type { Grade } from '@/lib/grade';
 import { createClient } from '@/lib/supabase/client';
 import type { BossScenario } from '@/lib/ai/scenarios';
 
 export interface ProblemFilter {
-    grade?: 9 | 12;
+    grade?: Grade;
     topic?: string;
     difficulty?: number;
     domain?: string;
@@ -45,7 +46,7 @@ export async function fetchProblems(filter: ProblemFilter = {}): Promise<BossSce
         id: row.id,
         title: row.title,
         description: row.description,
-        grade: row.grade as 9 | 12,
+        grade: row.grade as Grade,
         topic: row.topic,
         difficulty: row.difficulty,
         problemText: row.problem_text,

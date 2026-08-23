@@ -6,12 +6,13 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
+import type { Grade } from '@/lib/grade';
 
 export interface BossScenario {
     id: string;
     title: string;
     description: string;
-    grade: 9 | 12;
+    grade: Grade;
     topic: string;
     difficulty: number;
     problemText: string;
@@ -85,7 +86,7 @@ export async function fetchScenarioFromDB(
             id: data.id,
             title: data.title,
             description: data.description,
-            grade: data.grade as 9 | 12,
+            grade: data.grade as Grade,
             topic: data.topic,
             difficulty: data.difficulty,
             problemText: data.problem_text,
@@ -109,7 +110,7 @@ export async function fetchScenarioFromDB(
  * Fetch all active scenarios for a given grade.
  */
 export async function fetchScenariosForGrade(
-    grade: 9 | 12
+    grade: Grade
 ): Promise<BossScenario[]> {
     try {
         const supabase = createClient();
@@ -129,7 +130,7 @@ export async function fetchScenariosForGrade(
             id: row.id,
             title: row.title,
             description: row.description,
-            grade: row.grade as 9 | 12,
+            grade: row.grade as Grade,
             topic: row.topic,
             difficulty: row.difficulty,
             problemText: row.problem_text,

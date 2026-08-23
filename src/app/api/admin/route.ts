@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireRole, isAuthError } from '@/lib/auth/requireRole';
 import {
     generateBossProblem,
     improveProblem,
@@ -17,6 +18,9 @@ import {
  * Body: { action: string, ...params }
  */
 export async function POST(request: NextRequest) {
+    const auth = await requireRole(['admin', 'teacher']);
+    if (isAuthError(auth)) return auth;
+
     try {
         const body = await request.json();
         const { action } = body;

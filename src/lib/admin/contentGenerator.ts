@@ -5,6 +5,7 @@
  */
 
 import OpenAI from 'openai';
+import type { Grade } from '@/lib/grade';
 import { createClient } from '@/lib/supabase/client';
 
 const MODEL = 'gpt-4o-mini';
@@ -15,7 +16,7 @@ function getClient(): OpenAI {
 
 // ─── Types ────────────────────────────────────────────
 export interface GenerateRequest {
-    grade: 9 | 12;
+    grade: Grade;
     topic: string;
     difficulty: number;
     competencyCode?: string;
@@ -243,7 +244,7 @@ export async function deleteProblem(id: string): Promise<boolean> {
 export async function assignDailyChallenge(
     date: string,
     bossLevelId?: string,
-    grade?: 9 | 12
+    grade?: Grade
 ): Promise<{ id: string } | null> {
     const supabase = createClient();
 

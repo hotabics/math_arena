@@ -7,6 +7,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { type Grade, DEFAULT_GRADE, GRADES } from '@/lib/grade';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -132,7 +133,7 @@ export default function AdminPage() {
 // TAB 1: AI STUDIO
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 function AIStudioTab() {
-    const [grade, setGrade] = useState<9 | 12>(9);
+    const [grade, setGrade] = useState<Grade>(DEFAULT_GRADE);
     const [topic, setTopic] = useState('');
     const [difficulty, setDifficulty] = useState(2);
     const [bossName, setBossName] = useState('');
@@ -225,11 +226,12 @@ function AIStudioTab() {
                         <label className="text-xs text-zinc-500 mb-1 block">Klase</label>
                         <select
                             value={grade}
-                            onChange={(e) => setGrade(parseInt(e.target.value) as 9 | 12)}
+                            onChange={(e) => setGrade(parseInt(e.target.value) as Grade)}
                             className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-3 py-2 text-sm"
                         >
-                            <option value={9}>9. klase</option>
-                            <option value={12}>12. klase</option>
+                            {GRADES.map((g) => (
+                                <option key={g} value={g}>{g}. klase</option>
+                            ))}
                         </select>
                     </div>
 

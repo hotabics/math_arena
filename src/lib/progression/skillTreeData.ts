@@ -5,6 +5,8 @@
  * and metadata for rendering.
  */
 
+import type { Grade } from '@/lib/grade';
+
 export type SkillDomain = 'algebra' | 'geometry' | 'analysis' | 'statistics' | 'number_theory';
 
 export interface SkillNode {
@@ -13,7 +15,7 @@ export interface SkillNode {
     description: string;
     icon: string;
     domain: SkillDomain;
-    grade: 9 | 12;
+    grade: Grade;
     /** SVG x position (0-600) */
     x: number;
     /** SVG y position (0-500) */

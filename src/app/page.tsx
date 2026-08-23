@@ -265,6 +265,13 @@ export default function ArenaPage() {
                     🤝
                   </Link>
                   <Link
+                    href="/diagnostic"
+                    className="w-8 h-8 rounded-lg bg-zinc-800/50 hover:bg-zinc-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"
+                    title="Prasmju radars"
+                  >
+                    🎯
+                  </Link>
+                  <Link
                     href="/achievements"
                     className="w-8 h-8 rounded-lg bg-zinc-800/50 hover:bg-zinc-700/50 flex items-center justify-center text-sm hover:scale-105 transition-all"
                     title="Sasniegumi"

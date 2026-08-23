@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { parseGrade } from '@/lib/grade';
 import { fetchProblems, generateVariation, type ProblemFilter } from '@/lib/problems/problemGenerator';
 import { getDefaultScenario } from '@/lib/ai/scenarios';
 
@@ -11,7 +12,8 @@ export async function GET(request: NextRequest) {
 
     const filter: ProblemFilter = {};
     const grade = searchParams.get('grade');
-    if (grade) filter.grade = parseInt(grade) as 9 | 12;
+    const parsedGrade = parseGrade(grade);
+    if (parsedGrade) filter.grade = parsedGrade;
     if (searchParams.get('topic')) filter.topic = searchParams.get('topic')!;
     if (searchParams.get('difficulty')) filter.difficulty = parseInt(searchParams.get('difficulty')!);
 

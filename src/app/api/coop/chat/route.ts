@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Grade } from '@/lib/grade';
 import { orchestrate, ChatMessage } from '@/lib/ai/orchestrator';
 import { AgentType } from '@/lib/ai/prompts';
 import { getCoopPromptInjection } from '@/lib/coop/teamCards';
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
                     id: boss.id,
                     title: boss.title,
                     description: boss.description,
-                    grade: boss.grade as 9 | 12,
+                    grade: boss.grade as Grade,
                     topic: boss.topic,
                     difficulty: boss.difficulty,
                     problemText: boss.problem_text,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import type { Grade } from '@/lib/grade';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
@@ -12,7 +13,7 @@ interface MathNode {
     description: string;
     icon: string;
     domain: SkillDomain;
-    grade: 9 | 12;
+    grade: Grade;
     x: number;
     y: number;
     prerequisites: string[];

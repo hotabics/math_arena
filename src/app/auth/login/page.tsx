@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { type Grade, DEFAULT_GRADE, GRADES } from '@/lib/grade';
 import { createClient } from '@/lib/supabase/client';
 
 type AuthMode = 'login' | 'register';
@@ -10,7 +11,7 @@ export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [displayName, setDisplayName] = useState('');
-    const [grade, setGrade] = useState<9 | 12>(9);
+    const [grade, setGrade] = useState<Grade>(DEFAULT_GRADE);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -181,27 +182,20 @@ export default function LoginPage() {
                                 <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
                                     Klase
                                 </label>
-                                <div className="flex gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => setGrade(9)}
-                                        className={`flex-1 py-3 rounded-xl text-sm font-semibold border transition-all duration-200 ${grade === 9
-                                                ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300 shadow-lg shadow-indigo-600/10'
-                                                : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600/50'
-                                            }`}
-                                    >
-                                        9. klase
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setGrade(12)}
-                                        className={`flex-1 py-3 rounded-xl text-sm font-semibold border transition-all duration-200 ${grade === 12
-                                                ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300 shadow-lg shadow-indigo-600/10'
-                                                : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600/50'
-                                            }`}
-                                    >
-                                        12. klase
-                                    </button>
+                                <div className="grid grid-cols-4 gap-2">
+                                    {GRADES.map((g) => (
+                                        <button
+                                            key={g}
+                                            type="button"
+                                            onClick={() => setGrade(g)}
+                                            className={`py-3 rounded-xl text-sm font-semibold border transition-all duration-200 ${grade === g
+                                                    ? 'bg-indigo-600/20 border-indigo-500/50 text-indigo-300 shadow-lg shadow-indigo-600/10'
+                                                    : 'bg-zinc-800/50 border-zinc-700/50 text-zinc-400 hover:text-zinc-300 hover:border-zinc-600/50'
+                                                }`}
+                                        >
+                                            {g}. klase
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
                         )}

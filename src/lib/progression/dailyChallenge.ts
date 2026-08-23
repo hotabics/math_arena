@@ -3,6 +3,7 @@
  */
 
 import { createClient } from '@/lib/supabase/client';
+import type { Grade } from '@/lib/grade';
 import type { BossScenario } from '@/lib/ai/scenarios';
 
 export interface DailyChallenge {
@@ -83,7 +84,7 @@ export async function getTodaysChallenge(userId?: string): Promise<DailyChalleng
                 id: bl.id,
                 title: bl.title,
                 description: bl.description,
-                grade: bl.grade as 9 | 12,
+                grade: bl.grade as Grade,
                 topic: bl.topic,
                 difficulty: bl.difficulty,
                 problemText: bl.problem_text,
@@ -120,7 +121,7 @@ export async function getTodaysChallenge(userId?: string): Promise<DailyChalleng
             id: bl.id,
             title: bl.title,
             description: bl.description,
-            grade: bl.grade as 9 | 12,
+            grade: bl.grade as Grade,
             topic: bl.topic,
             difficulty: bl.difficulty,
             problemText: bl.problem_text,
